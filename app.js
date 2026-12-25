@@ -286,9 +286,10 @@ function render(d) {
     const vp = page.getViewport({ scale: zoom, rotation: (page.rotate + turn) % 360 });
     if (d.token !== token) return;
     d.style.width = vp.width + 'px'; d.style.height = vp.height + 'px';
-    const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(12e6 / (vp.width * vp.height)));
-    const c = el('canvas'); c.width = vp.width * ratio; c.height = vp.height * ratio;
-    await page.render({ canvasContext: c.getContext('2d'), viewport: vp, transform: [ratio, 0, 0, ratio, 0, 0] }).promise;
+    // at least 2x for crisp text, up to 3x on phones; capped at 16.7 megapixels (the iOS canvas limit)
+    const ratio = Math.min(Math.max(devicePixelRatio || 1, 2), 3, Math.sqrt(16.7e6 / (vp.width * vp.height)));
+    const c = el('canvas'); c.width = Math.floor(vp.width * ratio); c.height = Math.floor(vp.height * ratio);
+    await page.render({ canvasContext: c.getContext('2d', { alpha: false }), viewport: vp, transform: [c.width / vp.width, 0, 0, c.height / vp.height, 0, 0] }).promise;
     const layer = el('div', 'textLayer'); layer.style.setProperty('--scale-factor', zoom);
     await new pdfjs.TextLayer({ textContentSource: await page.getTextContent(), container: layer, viewport: vp }).render();
     if (d.token !== token) return;
@@ -436,6 +437,27 @@ addEventListener('keydown', e => {
   const k = { f: () => $('#q').focus(), p: printAll, '=': actions.in, '+': actions.in, '-': actions.out, '0': actions.fit }[e.key];
   if (k) { e.preventDefault(); k(); }
 });
+
+/* ---------- pinch / ctrl+wheel zoom: redraws the page so it stays sharp ---------- */
+let pinch = null, wheelTimer, wheelScale = 1;
+const gap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+const preview = k => { doc.style.transformOrigin = `${scroller.scrollLeft + scroller.clientWidth / 2}px ${scroller.scrollTop + scroller.clientHeight / 2}px`; doc.style.transform = `scale(${k})`; };
+function commit(k) { doc.style.transform = ''; if (current && Math.abs(k - 1) > .03) setZoom(zoom * k); }
+scroller.addEventListener('touchstart', e => { if (e.touches.length === 2) pinch = { d: gap(e.touches), k: 1 }; }, { passive: true });
+scroller.addEventListener('touchmove', e => { if (!pinch || e.touches.length !== 2) return; e.preventDefault(); pinch.k = Math.max(.25 / zoom, Math.min(4 / zoom, gap(e.touches) / pinch.d)); preview(pinch.k); }, { passive: false });
+for (const end of ['touchend', 'touchcancel']) scroller.addEventListener(end, e => { if (pinch && e.touches.length < 2) { const k = pinch.k; pinch = null; commit(k); } });
+scroller.addEventListener('wheel', e => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  wheelScale = Math.max(.25 / zoom, Math.min(4 / zoom, wheelScale * Math.exp(-e.deltaY / 300))); preview(wheelScale);
+  clearTimeout(wheelTimer); wheelTimer = setTimeout(() => { const k = wheelScale; wheelScale = 1; commit(k); }, 180);
+}, { passive: false });
+let width = innerWidth, density = devicePixelRatio, resizeTimer;
+addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => {
+  if (!pdf || (innerWidth === width && devicePixelRatio === density)) return;
+  const turnedPhone = devicePixelRatio === density; width = innerWidth; density = devicePixelRatio;
+  if (turnedPhone && matchMedia('(pointer: coarse)').matches) actions.fit(); else if (!turnedPhone) { const n = pageNow(); layout(); goPage(n); }
+}, 200); });
 
 /* ---------- lantern drum + rising embers ---------- */
 ['PDF', 'DOC', 'XLS', 'PPT', 'ODT', 'EPUB', 'CSV', 'TXT', 'IMG', 'ZIP'].forEach((t, i) => { const d = el('div', 'leaf', t); d.style.transform = `rotateY(${i * 36}deg) translateZ(98px)`; $('#drum').append(d); });
