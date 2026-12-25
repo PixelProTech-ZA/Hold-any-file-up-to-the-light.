@@ -1,0 +1,109 @@
+{
+ "id": "pixelprotech-pixel-lantern",
+ "name": "Pixel Lantern",
+ "short_name": "Lantern",
+ "description": "Free document viewer by PixelProTech Solutions",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#090b1e",
+ "theme_color": "#090b1e",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "file_handlers": [
+  {
+   "action": "./",
+   "accept": {
+    "application/pdf": [
+     ".pdf"
+    ],
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+     ".docx"
+    ],
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [
+     ".xlsx"
+    ],
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": [
+     ".pptx"
+    ],
+    "application/vnd.oasis.opendocument.text": [
+     ".odt"
+    ],
+    "application/vnd.oasis.opendocument.spreadsheet": [
+     ".ods"
+    ],
+    "application/vnd.oasis.opendocument.presentation": [
+     ".odp"
+    ],
+    "application/epub+zip": [
+     ".epub"
+    ],
+    "text/csv": [
+     ".csv"
+    ],
+    "text/plain": [
+     ".txt",
+     ".md",
+     ".log"
+    ],
+    "application/rtf": [
+     ".rtf"
+    ]
+   }
+  }
+ ],
+ "share_target": {
+  "action": "./share",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "files": [
+    {
+     "name": "file",
+     "accept": [
+      "application/pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "application/vnd.oasis.opendocument.text",
+      "application/vnd.oasis.opendocument.spreadsheet",
+      "application/vnd.oasis.opendocument.presentation",
+      "application/epub+zip",
+      "text/csv",
+      "text/plain",
+      "application/rtf",
+      ".csv",
+      ".docx",
+      ".epub",
+      ".log",
+      ".md",
+      ".odp",
+      ".ods",
+      ".odt",
+      ".pdf",
+      ".pptx",
+      ".rtf",
+      ".txt",
+      ".xlsx"
+     ]
+    }
+   ]
+  }
+ }
+}

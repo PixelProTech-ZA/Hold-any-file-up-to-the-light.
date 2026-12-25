@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; worker-src 'self' blob:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Pixel Lantern: free document viewer</title>
+<meta name="description" content="Free document viewer by PixelProTech Solutions. Files stay on your device.">
+<meta name="theme-color" content="#090b1e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<header>
+  <button id="home" class="brand" title="Close document"><img src="logo.svg" alt=""><span>PIXEL LANTERN</span></button>
+  <span id="name"></span>
+  <label class="open" tabindex="0">Open<input id="file" type="file" hidden></label>
+</header>
+
+<main>
+<section id="landing">
+  <div class="stage" aria-hidden="true"><div class="rope"></div><div id="drum"></div><div class="flame"></div></div>
+  <h1>Hold any file<br><em>up to the light.</em></h1>
+  <p>Drop a document anywhere, or tap the lantern button. It is read on this device and never uploaded.</p>
+  <button id="pick" class="big">Light up a file</button>
+  <p class="kinds">PDF · Word · Excel · PowerPoint · OpenDocument · EPUB · CSV · text &amp; code · images · ZIP</p>
+  <button id="install" class="ghost" hidden>Install on this device</button>
+  <footer><b>Born 25 December 2026. Free for everyone.</b><br>PixelProTech Solutions (Pty) Ltd · Reg 2026/622131/07<br>pixelprotechsolutions@proton.me · <a href="LICENSES.txt">open-source engines</a></footer>
+</section>
+
+<section id="viewer" hidden>
+  <nav id="bar">
+    <span class="grp" id="pages" hidden><button data-a="prev" aria-label="Previous page">▲</button><input id="page" inputmode="numeric" aria-label="Page"><span id="total"></span><button data-a="next" aria-label="Next page">▼</button></span>
+    <span class="grp"><button data-a="out" aria-label="Zoom out">−</button><button data-a="fit" id="zoom">100%</button><button data-a="in" aria-label="Zoom in">+</button><button data-a="rot" id="rot" title="Rotate" hidden>⟳</button></span>
+    <form class="grp" id="find"><input id="q" type="search" placeholder="Find in document" aria-label="Find"><button>Find</button><span id="hits"></span></form>
+    <span class="grp"><button data-a="light" id="light">Day</button><button data-a="print">Print</button><button data-a="save">Save copy</button></span>
+  </nav>
+  <div id="tabs"></div>
+  <div id="filament" aria-hidden="true"><i></i></div>
+  <div id="scroll" tabindex="0"><div id="doc"></div></div>
+  <div id="lamp" aria-hidden="true"></div>
+</section>
+</main>
+<div id="drop">Let go. The lantern catches it.</div>
+<div id="toast" role="status"></div>
+<script src="purify.min.js"></script>
+<script src="jszip.min.js"></script>
+<script src="mammoth.browser.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
